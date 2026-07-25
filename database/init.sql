@@ -1,56 +1,12 @@
-CREATE TABLE IF NOT EXISTS machines (
-  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  code VARCHAR(40) NOT NULL UNIQUE,
-  name VARCHAR(120) NOT NULL,
-  model VARCHAR(80) NOT NULL,
-  horsepower INT NOT NULL,
-  field_name VARCHAR(120) NOT NULL,
-  status VARCHAR(40) NOT NULL,
-  qr_code VARCHAR(120) NOT NULL,
-  work_hours DECIMAL(10,2) NOT NULL DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS drivers (
-  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  name VARCHAR(80) NOT NULL,
-  license_no VARCHAR(80) NOT NULL,
-  phone VARCHAR(40) NOT NULL,
-  shift_name VARCHAR(40) NOT NULL,
-  rest_day VARCHAR(40) NOT NULL,
-  rating DECIMAL(3,2) NOT NULL DEFAULT 5
-);
-
-CREATE TABLE IF NOT EXISTS farm_tasks (
-  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  task_type VARCHAR(40) NOT NULL,
-  field_name VARCHAR(120) NOT NULL,
-  area_mu DECIMAL(10,2) NOT NULL,
-  estimated_hours DECIMAL(10,2) NOT NULL,
-  status VARCHAR(40) NOT NULL,
-  recommended_machine VARCHAR(40),
-  recommended_driver VARCHAR(80)
-);
-
-CREATE TABLE IF NOT EXISTS work_records (
-  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  machine_code VARCHAR(40) NOT NULL,
-  driver_name VARCHAR(80) NOT NULL,
-  work_date DATE NOT NULL,
-  task_type VARCHAR(40) NOT NULL,
-  actual_hours DECIMAL(10,2) NOT NULL,
-  fuel_liters DECIMAL(10,2) NOT NULL,
-  area_mu DECIMAL(10,2) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS maintenance_reminders (
-  id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  machine_code VARCHAR(40) NOT NULL,
-  title VARCHAR(160) NOT NULL,
-  due_date DATE NOT NULL,
-  remaining_hours INT NOT NULL,
-  level_name VARCHAR(40) NOT NULL
-);
-
-INSERT INTO machines(code, name, model, horsepower, field_name, status, qr_code, work_hours)
-VALUES ('NJ-2026-001', '东方红 1804', 'LX1804', 180, '北岭 1 号田', '作业中', 'QR-NJ-001', 284.5);
+-- 数据库 schema 与演进已完全由后端运行期迁移器（SchemaMigrator）负责，
+-- 以保证「首次建库」与「已有数据卷升级」走同一套有序、幂等、可回滚的迁移路径。
+--
+-- 本文件不再承载建表或演示数据：
+--   * 建表 / 加列 / 加索引 -> backend SchemaMigrator（版本表 schema_version 管控）
+--   * 演示数据           -> backend DemoSeeder（app.seed-demo=true 且目标表为空时才插入）
+--
+-- 因此 docker-compose 不再把本文件挂载到 /docker-entrypoint-initdb.d，
+-- 升级现网数据卷时不依赖 MySQL 首次建库机制，也不会混入演示数据。
+--
+-- 如需在无后端环境下手工初始化，请改为运行后端一次，或参考 SchemaMigrator 中的版本脚本。
+SELECT 1;

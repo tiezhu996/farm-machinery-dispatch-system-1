@@ -13,6 +13,8 @@ services:
     command: --default-authentication-plugin=mysql_native_password
     volumes:
       - db_data:/var/lib/mysql
+    # 注意：不再挂载 init.sql 到 /docker-entrypoint-initdb.d。
+    # schema 由后端 SchemaMigrator 在启动时对首次建库与已有卷统一迁移，保证升级路径一致。
     ports:
       - "${DB_PORT:-17621}:3306"
     healthcheck:
@@ -42,6 +44,7 @@ services:
       REDIS_PORT: 6379
       JWT_SECRET: ${JWT_SECRET}
       BACKEND_PORT: 8080
+      SEED_DEMO: ${SEED_DEMO:-false}
     ports:
       - "${BACKEND_PORT:-19621}:8080"
     depends_on:

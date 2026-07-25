@@ -29,9 +29,30 @@ export interface FarmTask {
   estimatedHours: number;
   status: string;
   priority: string;
-  recommendedMachine: string;
-  recommendedDriver: string;
+  machineCode: string | null;
+  driverName: string | null;
+  windowStart: string;
+  windowEnd: string;
   plannedWindow: string;
+}
+
+export interface DispatchLog {
+  id: string;
+  taskId: string;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  machineCode: string | null;
+  driverName: string | null;
+  windowStart: string | null;
+  windowEnd: string | null;
+  detail: string;
+  createdAt: string;
+}
+
+export interface Recommendation {
+  machines: Machine[];
+  drivers: Driver[];
 }
 
 export interface TrackPoint {
@@ -101,4 +122,36 @@ export interface FarmOverview {
     totalHours: number;
     fuelCost: number;
   };
+}
+
+/** 批量方案条目：一条待派单任务及其推荐/调整结果与预演结论。 */
+export interface PlanItem {
+  id: string;
+  planId: string;
+  taskId: string;
+  taskType: string;
+  field: string;
+  machineCode: string | null;
+  driverName: string | null;
+  estimatedHours: number;
+  windowStart: string | null;
+  windowEnd: string | null;
+  /** ok / conflict / pending */
+  previewStatus: string;
+  conflictReason: string | null;
+}
+
+/** 批量调度方案（生命周期：草稿/已提交/已失败/已撤销，独立于任务五态）。 */
+export interface DispatchPlan {
+  id: string;
+  title: string;
+  filterDate: string | null;
+  filterField: string | null;
+  status: string;
+  version: number;
+  expiresAt: string | null;
+  failDetail: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: PlanItem[];
 }

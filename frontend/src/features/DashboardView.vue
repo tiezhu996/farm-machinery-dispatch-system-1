@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import BatchPlanPanel from '../components/BatchPlanPanel.vue';
 import DriverRoster from '../components/DriverRoster.vue';
 import MachineTable from '../components/MachineTable.vue';
 import MaintenanceList from '../components/MaintenanceList.vue';
@@ -15,16 +16,19 @@ const overview = ref<FarmOverview>();
 const loading = ref(true);
 const error = ref('');
 
-onMounted(async () => {
+const loadOverview = async () => {
   try {
     overview.value = await fetchFarmOverview();
+    error.value = '';
     logger.info('farm overview loaded');
   } catch (err) {
     error.value = err instanceof Error ? err.message : '加载失败';
   } finally {
     loading.value = false;
   }
-});
+};
+
+onMounted(loadOverview);
 </script>
 
 <template>
@@ -41,9 +45,15 @@ onMounted(async () => {
       </section>
 
       <section class="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-        <TaskBoard :tasks="overview.tasks" />
+        <TaskBoard :tasks="overview.tasks" @changed="loadOverview" />
         <MapTrackPanel :tracks="overview.tracks" />
       </section>
+
+      <BatchPlanPanel
+        :machines="overview.machines"
+        :drivers="overview.drivers"
+        @changed="loadOverview"
+      />
 
       <MachineTable :machines="overview.machines" />
 

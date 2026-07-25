@@ -13,7 +13,11 @@ export const fetchFarmOverview = async (): Promise<FarmOverview> => {
 };
 
 export const dispatchTask = async (taskId: string) => {
-  const response = await fetch(`${API_BASE}/tasks/${taskId}/dispatch`, { method: 'POST' });
+  const response = await fetch(`${API_BASE}/tasks/${taskId}/dispatch`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
   if (!response.ok) {
     throw new AppException('DISPATCH_FAILED', '派单失败');
   }

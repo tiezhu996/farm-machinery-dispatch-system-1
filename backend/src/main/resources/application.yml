@@ -14,3 +14,6 @@ management:
     web:
       exposure:
         include: health,info
+app:
+  # 是否在启动且目标表为空时播种演示数据；生产升级请保持 false，避免混入 demo 数据
+  seed-demo: ${SEED_DEMO:false}

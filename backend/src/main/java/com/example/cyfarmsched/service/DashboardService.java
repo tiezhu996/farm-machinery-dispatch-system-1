@@ -8,29 +8,18 @@ import java.util.Map;
 @Service
 public class DashboardService {
     private final DashboardRepository repo;
+    private final DispatchService dispatchService;
 
-    public DashboardService(DashboardRepository repo) {
+    public DashboardService(DashboardRepository repo, DispatchService dispatchService) {
         this.repo = repo;
+        this.dispatchService = dispatchService;
     }
 
     public Map<String, Object> overview() {
-        return Map.of(
-                "items", repo.findAll(),
-                "machines", repo.machines(),
-                "tasks", repo.tasks(),
-                "tracks", repo.tracks(),
-                "records", repo.records(),
-                "maintenance", repo.reminders(),
-                "drivers", repo.drivers(),
-                "board", repo.board(),
-                "stats", repo.stats());
-    }
-
-    public Map<String, Object> dispatch(String taskId) {
-        return Map.of("taskId", taskId, "status", "已派单", "message", "系统已按空闲度和驾驶员排班完成推荐派单");
+        return dispatchService.overview();
     }
 
     public Map<String, Object> exportReport() {
-        return Map.of("fileName", "farm-work-report-2026-05.csv", "rows", repo.records().size(), "status", "ready");
+        return Map.of("fileName", "farm-work-report.csv", "rows", repo.records().size(), "status", "ready");
     }
 }

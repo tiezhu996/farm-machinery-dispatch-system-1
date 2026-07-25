@@ -8,7 +8,9 @@ public record FarmTask(
         double estimatedHours,
         String status,
         String priority,
-        String recommendedMachine,
-        String recommendedDriver,
+        String machineCode,
+        String driverName,
+        String windowStart,
+        String windowEnd,
         String plannedWindow) {
 }

@@ -25,11 +25,6 @@ public class DashboardController {
         return service.overview();
     }
 
-    @PostMapping("/tasks/{taskId}/dispatch")
-    public Map<String, Object> dispatch(@PathVariable String taskId) {
-        return service.dispatch(taskId);
-    }
-
     @GetMapping("/reports/work/export")
     public Map<String, Object> exportReport() {
         return service.exportReport();

@@ -13,6 +13,7 @@ services:
     command: --default-authentication-plugin=mysql_native_password
     volumes:
       - db_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "${DB_PORT:-17621}:3306"
     healthcheck:

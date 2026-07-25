@@ -22,16 +22,20 @@ export interface Machine {
 }
 
 export interface FarmTask {
-  id: string;
+  id: number;
   type: string;
   field: string;
   areaMu: number;
   estimatedHours: number;
   status: string;
   priority: string;
-  recommendedMachine: string;
-  recommendedDriver: string;
-  plannedWindow: string;
+  machineCode: string | null;
+  driverName: string | null;
+  plannedStart: string | null;
+  plannedEnd: string | null;
+  idempotencyKey: string | null;
+  createdAt: string;
+  updatedAt: string | null;
 }
 
 export interface TrackPoint {
@@ -87,6 +91,51 @@ export interface DispatchBoard {
   trendLabels: string[];
 }
 
+export interface DispatchHistory {
+  id: number;
+  taskId: number;
+  action: string;
+  fromStatus: string | null;
+  toStatus: string;
+  machineCode: string | null;
+  driverName: string | null;
+  operator: string;
+  remark: string | null;
+  idempotencyKey: string | null;
+  createdAt: string;
+}
+
+export interface ResourceAvailability {
+  availableMachines: Machine[];
+  availableDrivers: Driver[];
+}
+
+export interface TaskRequest {
+  type: string;
+  field: string;
+  areaMu: number;
+  estimatedHours: number;
+  priority?: string;
+  plannedStart?: string;
+  plannedEnd?: string;
+  idempotencyKey?: string;
+}
+
+export interface DispatchRequest {
+  machineCode: string;
+  driverName: string;
+  plannedStart: string;
+  plannedEnd: string;
+  idempotencyKey?: string;
+  remark?: string;
+}
+
+export interface ApiError {
+  code: string;
+  message: string;
+  success: boolean;
+}
+
 export interface FarmOverview {
   items: DashboardItem[];
   machines: Machine[];
@@ -102,3 +151,14 @@ export interface FarmOverview {
     fuelCost: number;
   };
 }
+
+export const TASK_STATUSES = ['待派单', '已派单', '作业中', '已完成', '已取消'] as const;
+export type TaskStatus = typeof TASK_STATUSES[number];
+
+export const STATUS_TRANSITIONS: Record<string, string[]> = {
+  '待派单': ['已派单', '已取消'],
+  '已派单': ['作业中', '已完成', '已取消'],
+  '作业中': ['已完成'],
+  '已完成': [],
+  '已取消': [],
+};

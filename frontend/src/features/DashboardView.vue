@@ -14,8 +14,11 @@ import type { FarmOverview } from '../types/domain';
 const overview = ref<FarmOverview>();
 const loading = ref(true);
 const error = ref('');
+const refreshKey = ref(0);
 
-onMounted(async () => {
+const load = async () => {
+  loading.value = true;
+  error.value = '';
   try {
     overview.value = await fetchFarmOverview();
     logger.info('farm overview loaded');
@@ -24,13 +27,20 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+};
+
+const handleRefresh = () => {
+  refreshKey.value++;
+  load();
+};
+
+onMounted(load);
 </script>
 
 <template>
   <div class="mx-auto max-w-7xl space-y-5 px-6 py-6">
     <el-alert v-if="error" :title="error" type="error" show-icon />
-    <el-skeleton v-if="loading" :rows="8" animated />
+    <el-skeleton v-if="loading && !overview" :rows="8" animated />
 
     <template v-if="overview">
       <section class="grid gap-4 md:grid-cols-4">
@@ -41,7 +51,7 @@ onMounted(async () => {
       </section>
 
       <section class="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-        <TaskBoard :tasks="overview.tasks" />
+        <TaskBoard :key="refreshKey" :tasks="overview.tasks" :machines="overview.machines" :drivers="overview.drivers" @refresh="handleRefresh" />
         <MapTrackPanel :tracks="overview.tracks" />
       </section>
 
@@ -58,7 +68,7 @@ onMounted(async () => {
         <h2 class="mb-3 text-lg font-black">近 7 日作业量趋势</h2>
         <div class="grid grid-cols-7 items-end gap-2">
           <div v-for="(value, index) in overview.board.sevenDayAreas" :key="index" class="text-center">
-            <div class="rounded-t bg-emerald-600" :style="{ height: `${value / 2}px` }" />
+            <div class="rounded-t bg-emerald-600" :style="{ height: `${Math.max(value / 2, 4)}px` }" />
             <p class="mt-2 text-xs text-slate-500">{{ overview.board.trendLabels[index] }}</p>
           </div>
         </div>
